@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Геймплей — Counter-Strike 2</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <style>
+    :root {
+      --cs-yellow: #f0b132; --cs-orange: #e8630a; --cs-dark: #0a0c0f;
+      --cs-gray: #13181f; --cs-mid: #1e2530; --cs-light: #c8d0dc; --cs-white: #eef2f7;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--cs-dark); color: var(--cs-white); font-family: 'Barlow', sans-serif; overflow-x: hidden; }
+
+    /* NAVBAR */
+    .navbar { background: rgba(10,12,15,0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(240,177,50,0.15); padding: 14px 0; position: fixed; top: 0; width: 100%; z-index: 999; transition: background 0.3s ease, padding 0.3s ease; }
+    .navbar.scrolled { background: rgba(10,12,15,1); padding: 10px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+    .navbar-brand { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.6rem; letter-spacing:2px; color:var(--cs-yellow)!important; }
+    .nav-link { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--cs-light)!important; margin:0 8px; position:relative; transition:color .3s; }
+    .nav-link::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background:var(--cs-yellow); transition:width .3s; }
+    .nav-link:hover { color:var(--cs-yellow)!important; }
+    .nav-link:hover::after, .nav-link.active::after { width:100%; }
+    .nav-link.active { color:var(--cs-yellow)!important; }
+    .navbar-toggler { border-color:var(--cs-yellow); }
+    .navbar-toggler-icon { filter:invert(1); }
+
+    .btn-cs-primary { background:var(--cs-yellow); color:var(--cs-dark); font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1rem; letter-spacing:2px; text-transform:uppercase; border:none; padding:14px 38px; clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%); transition:background .3s,transform .2s; }
+    .btn-cs-primary:hover { background:var(--cs-orange); color:#fff; transform:translateY(-2px); }
+
+    /* HERO (No Image) */
+    .page-hero {
+      padding: 160px 0 80px;
+      background: linear-gradient(135deg, var(--cs-dark) 0%, var(--cs-gray) 100%);
+      position: relative;
+    }
+    .page-eyebrow { font-family:'Barlow Condensed',sans-serif; font-size:.85rem; letter-spacing:5px; text-transform:uppercase; color:var(--cs-orange); margin-bottom:12px; }
+    .page-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:clamp(3rem,8vw,7rem); line-height:.95; text-transform:uppercase; letter-spacing:-1px; }
+    .page-title span { color:var(--cs-yellow); }
+    .breadcrumb-cs { font-size:.8rem; letter-spacing:2px; color:rgba(200,208,220,0.5); text-transform:uppercase; }
+    .breadcrumb-cs a { color:var(--cs-yellow); text-decoration:none; }
+
+    /* SHARED */
+    section { padding: 90px 0; }
+    .section-tag { font-family:'Barlow Condensed',sans-serif; font-size:.8rem; letter-spacing:4px; text-transform:uppercase; color:var(--cs-orange); margin-bottom:12px; }
+    .section-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:clamp(2rem,5vw,3.6rem); text-transform:uppercase; line-height:1; letter-spacing:-.5px; }
+    .section-title span { color:var(--cs-yellow); }
+    .divider-line { width:60px; height:3px; background:linear-gradient(90deg,var(--cs-yellow),var(--cs-orange)); margin:20px 0; }
+
+    /* MODES (No Images) */
+    .modes-section { background: var(--cs-gray); }
+    .mode-card { background: var(--cs-mid); border: 1px solid rgba(255,255,255,0.06); position: relative; transition: transform .3s, border-color .3s; height: 100%; display: flex; flex-direction: column; }
+    .mode-card:hover { transform:translateY(-6px); border-color:rgba(240,177,50,0.4); }
+    .mode-icon-placeholder { background: rgba(255,255,255,0.02); height: 160px; display: flex; align-items: center; justify-content: center; font-size: 4rem; color: rgba(240,177,50,0.4); border-bottom: 1px solid rgba(255,255,255,0.05); transition: color 0.3s; }
+    .mode-card:hover .mode-icon-placeholder { color: var(--cs-yellow); }
+    .mode-card-body { padding: 24px 28px; flex: 1; display: flex; flex-direction: column; }
+    .mode-badge { display:inline-block; background:rgba(240,177,50,0.15); border:1px solid rgba(240,177,50,0.4); color:var(--cs-yellow); font-family:'Barlow Condensed',sans-serif; font-size:.72rem; letter-spacing:2px; text-transform:uppercase; padding:3px 12px; margin-bottom:12px; align-self: flex-start; }
+    .mode-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.5rem; text-transform:uppercase; margin-bottom:10px; }
+    .mode-desc { font-size:.9rem; font-weight:300; color:rgba(200,208,220,.8); line-height:1.7; flex: 1; }
+    .mode-meta { display:flex; gap:20px; margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,.06); }
+    .meta-item { font-size:.78rem; letter-spacing:1.5px; text-transform:uppercase; color:rgba(200,208,220,.55); }
+    .meta-item strong { display:block; color:var(--cs-yellow); font-size:1rem; font-family:'Barlow Condensed',sans-serif; }
+
+    /* ROUND SYSTEM */
+    .round-section { background: var(--cs-dark); }
+    .step-block { display:flex; gap:24px; margin-bottom:32px; align-items:flex-start; }
+    .step-num { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:3.5rem; color:rgba(240,177,50,.15); line-height:1; min-width:60px; text-align:right; }
+    .step-content h5 { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.2rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+    .step-content p { font-size:.9rem; font-weight:300; color:var(--cs-light); line-height:1.7; }
+    
+    .cs-table { width:100%; border-collapse:collapse; }
+    .cs-table th { font-family:'Barlow Condensed',sans-serif; font-size:.8rem; letter-spacing:2px; text-transform:uppercase; color:var(--cs-yellow); padding:12px 16px; border-bottom:1px solid rgba(240,177,50,.2); text-align:left; }
+    .cs-table td { padding:12px 16px; font-size:.9rem; color:var(--cs-light); border-bottom:1px solid rgba(255,255,255,.05); }
+
+    /* STRATEGIES */
+    .strat-section { background: var(--cs-gray); }
+    .strat-card { background: var(--cs-dark); border: 1px solid rgba(255,255,255,.06); padding:28px 26px; height:100%; transition: border-color .3s; }
+    .strat-card:hover { border-color: rgba(240,177,50,.2); }
+    .strat-icon { font-size:2rem; color:var(--cs-yellow); margin-bottom:16px; }
+    .strat-title { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.25rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+    .strat-desc { font-size:.88rem; font-weight:300; color:rgba(200,208,220,.75); line-height:1.7; }
+
+    /* FOOTER */
+    footer { background:#07090b; padding:56px 0 32px; border-top:1px solid rgba(255,255,255,.06); }
+    .footer-brand { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.8rem; letter-spacing:3px; color:var(--cs-yellow); }
+    .footer-heading { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.8rem; letter-spacing:3px; text-transform:uppercase; color:var(--cs-yellow); margin-bottom:16px; }
+    .footer-links { list-style:none; padding:0; }
+    .footer-links li { margin-bottom:8px; }
+    .footer-links a { color:rgba(200,208,220,.55); font-size:.88rem; text-decoration:none; transition:color .3s; }
+    .footer-links a:hover { color:var(--cs-yellow); }
+    .footer-bottom { border-top:1px solid rgba(255,255,255,.06); margin-top:48px; padding-top:24px; font-size:.8rem; color:rgba(200,208,220,.35); }
+
+    /* JS ANIMATIONS */
+    .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: 0.15s; }
+    .delay-2 { transition-delay: 0.3s; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">CS<span style="color:#fff">2</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="navMenu">
+      <ul class="navbar-nav align-items-lg-center">
+        <li class="nav-item"><a class="nav-link" href="index.html">Головна</a></li>
+        <li class="nav-item"><a class="nav-link active" href="gameplay.html">Геймплей</a></li>
+        <li class="nav-item"><a class="nav-link" href="weapons.html">Зброя</a></li>
+        <li class="nav-item ms-lg-3">
+          <a href="#" class="btn btn-cs-primary text-decoration-none js-trigger-toast">Грати</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="container position-relative">
+    <div class="breadcrumb-cs mb-3 fade-up"><a href="index.html">CS2</a> / Геймплей</div>
+    <div class="page-eyebrow fade-up delay-1">Як грати</div>
+    <h1 class="page-title fade-up delay-2">ГЕЙМПЛЕЙ<br><span>CS2</span></h1>
+    <p style="max-width:540px;color:var(--cs-light);font-weight:300;line-height:1.8;margin-top:20px;" class="fade-up delay-2">
+      Кожен раунд — унікальна битва. Вивчи режими, механіки та тактики, щоб стати кращим.
+    </p>
+  </div>
+</div>
+
+<section class="modes-section">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <div class="section-tag">Режими гри</div>
+      <h2 class="section-title">Обери <span>свій стиль</span></h2>
+      <div class="divider-line mx-auto"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="mode-card">
+          <div class="mode-icon-placeholder"><i class="bi bi-trophy-fill"></i></div>
+          <div class="mode-card-body">
+            <div class="mode-badge">Основний</div>
+            <div class="mode-title">Premier Mode</div>
+            <p class="mode-desc">Найпрестижніший конкурентний режим CS2. Рейтинг Premier — твій показник скіла на глобальному рівні.</p>
+            <div class="mode-meta">
+              <div class="meta-item"><strong>5 vs 5</strong>Формат</div>
+              <div class="meta-item"><strong>24</strong>Раунди</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 fade-up delay-1">
+        <div class="mode-card">
+          <div class="mode-icon-placeholder"><i class="bi bi-shield-fill"></i></div>
+          <div class="mode-card-body">
+            <div class="mode-badge">Конкурентний</div>
+            <div class="mode-title">Competitive</div>
+            <p class="mode-desc">Класичний рейтинговий режим. Обирай мапи, грай з командою та підіймайся по рангах — від Срібла до Глобала.</p>
+            <div class="mode-meta">
+              <div class="meta-item"><strong>5 vs 5</strong>Формат</div>
+              <div class="meta-item"><strong>24</strong>Раунди</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 fade-up delay-2">
+        <div class="mode-card">
+          <div class="mode-icon-placeholder"><i class="bi bi-people-fill"></i></div>
+          <div class="mode-card-body">
+            <div class="mode-badge">Duo</div>
+            <div class="mode-title">Wingman</div>
+            <p class="mode-desc">Захоплюючий режим 2 на 2 на менших мапах. Ідеально для гри з другом. Швидко, динамічно, без зупинок.</p>
+            <div class="mode-meta">
+              <div class="meta-item"><strong>2 vs 2</strong>Формат</div>
+              <div class="meta-item"><strong>16</strong>Раундів</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="round-section">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5 fade-up">
+        <div class="section-tag">Механіки</div>
+        <h2 class="section-title mb-3">Система <span>раундів</span></h2>
+        <div class="divider-line"></div>
+        <div class="step-block mt-4">
+          <div class="step-num">01</div>
+          <div class="step-content"><h5>Buy Phase — купівля</h5><p>На початку раунду є 20 секунд на покупку зброї та спорядження.</p></div>
+        </div>
+        <div class="step-block">
+          <div class="step-num">02</div>
+          <div class="step-content"><h5>Комунікація</h5><p>Координуй дії з командою. Тихий рух = несподіваний удар.</p></div>
+        </div>
+        <div class="step-block">
+          <div class="step-num">03</div>
+          <div class="step-content"><h5>Економіка</h5><p>Виграв раунд — береш зброю. Програв — вирішуй: еко-раунд чи форс-бай.</p></div>
+        </div>
+      </div>
+      <div class="col-lg-7 fade-up delay-1">
+        <div class="section-tag">Економіка</div>
+        <h2 class="section-title mb-4">Гроші в <span>CS2</span></h2>
+        <div class="divider-line"></div>
+        <table class="cs-table mt-4">
+          <thead><tr><th>Дія</th><th>Нагорода</th><th>Опис</th></tr></thead>
+          <tbody>
+            <tr><td>Вбивство</td><td style="color:var(--cs-yellow)">$300</td><td>Стандартна нагорода за фраг</td></tr>
+            <tr><td>Вбивство ножем</td><td style="color:var(--cs-yellow)">$1500</td><td>Бонус за ближній бій</td></tr>
+            <tr><td>Перемога у раунді</td><td style="color:var(--cs-yellow)">$3250</td><td>Нагорода команді-переможцю</td></tr>
+            <tr><td>Дефуз бомби</td><td style="color:var(--cs-yellow)">$3500</td><td>Нагорода за знешкодження</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="strat-section">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <div class="section-tag">Тактика</div>
+      <h2 class="section-title">Стратегії <span>перемоги</span></h2>
+      <div class="divider-line mx-auto"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="strat-card">
+          <div class="strat-icon"><i class="bi bi-bullseye"></i></div>
+          <div class="strat-title">Entry Fragging</div>
+          <p class="strat-desc">Перший заходиш, перший вмираєш — але відкриваєш раунд для команди. Потрібні реакція та aim.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 fade-up delay-1">
+        <div class="strat-card">
+          <div class="strat-icon"><i class="bi bi-eye-fill"></i></div>
+          <div class="strat-title">Support</div>
+          <p class="strat-desc">Флешки, смоки, молотовки — підтримуй команду утилітами. Великий вплив на результат.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 fade-up delay-2">
+        <div class="strat-card">
+          <div class="strat-icon"><i class="bi bi-mic-fill"></i></div>
+          <div class="strat-title">IGL</div>
+          <p class="strat-desc">In-Game Leader — мізки команди. Вирішує коли кидати, куди йти і як читати ворогів.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <div class="footer-brand">CS<span style="color:#fff">2</span></div>
+        <p style="font-size:.88rem; color:rgba(200,208,220,0.55); margin-top:12px;">Counter-Strike 2 — найкращий тактичний шутер у світі.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="footer-heading">Навігація</div>
+        <ul class="footer-links">
+          <li><a href="index.html">Головна</a></li>
+          <li><a href="gameplay.html">Геймплей</a></li>
+          <li><a href="weapons.html">Зброя</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 offset-lg-2">
+        <div class="footer-heading">Ще не граєш?</div>
+        <a href="#" class="btn btn-cs-primary text-decoration-none js-trigger-toast"><i class="bi bi-steam me-2"></i>Завантажити</a>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between">
+      <span>© <span id="year"></span> Valve Corporation. Всі права захищені.</span>
+      <span>Курсова робота — Counter-Strike 2</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+  <div id="actionToast" class="toast align-items-center text-bg-dark border border-warning" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" style="color: var(--cs-yellow); font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; letter-spacing: 1px;">
+        <i class="bi bi-steam me-2"></i> Ініціалізація Steam клієнта...
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const navbar = document.querySelector('.navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) navbar.classList.add('scrolled');
+      else navbar.classList.remove('scrolled');
+    });
+
+    const toastEl = document.getElementById('actionToast');
+    const toast = new bootstrap.Toast(toastEl, { delay: 3500 });
+    document.querySelectorAll('.js-trigger-toast').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); toast.show();
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  });
+</script>
+</body>
+</html>

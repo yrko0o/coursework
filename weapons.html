@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Зброя — Counter-Strike 2</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <style>
+    :root {
+      --cs-yellow: #f0b132; --cs-orange: #e8630a; --cs-dark: #0a0c0f;
+      --cs-gray: #13181f; --cs-mid: #1e2530; --cs-light: #c8d0dc; --cs-white: #eef2f7;
+    }
+    * { margin:0;padding:0;box-sizing:border-box; }
+    body { background:var(--cs-dark); color:var(--cs-white); font-family:'Barlow',sans-serif; overflow-x:hidden; }
+
+    /* NAVBAR */
+    .navbar { background: rgba(10,12,15,0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(240,177,50,0.15); padding: 14px 0; position: fixed; top: 0; width: 100%; z-index: 999; transition: background 0.3s ease, padding 0.3s ease; }
+    .navbar.scrolled { background: rgba(10,12,15,1); padding: 10px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+    .navbar-brand { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.6rem; letter-spacing:2px; color:var(--cs-yellow)!important; }
+    .nav-link { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--cs-light)!important; margin:0 8px; position:relative; transition:color .3s; }
+    .nav-link::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background:var(--cs-yellow); transition:width .3s; }
+    .nav-link:hover { color:var(--cs-yellow)!important; }
+    .nav-link:hover::after, .nav-link.active::after { width:100%; }
+    .nav-link.active { color:var(--cs-yellow)!important; }
+    .navbar-toggler { border-color:var(--cs-yellow); }
+    .navbar-toggler-icon { filter:invert(1); }
+
+    .btn-cs-primary { background:var(--cs-yellow); color:var(--cs-dark); font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1rem; letter-spacing:2px; text-transform:uppercase; border:none; padding:14px 38px; clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%); transition:background .3s,transform .2s; }
+    .btn-cs-primary:hover { background:var(--cs-orange); color:#fff; transform:translateY(-2px); }
+
+    /* HERO */
+    .page-hero { padding:160px 0 80px; background:linear-gradient(135deg, var(--cs-dark) 0%, var(--cs-gray) 100%); position:relative; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .page-eyebrow { font-family:'Barlow Condensed',sans-serif; font-size:.85rem; letter-spacing:5px; text-transform:uppercase; color:var(--cs-orange); margin-bottom:12px; }
+    .page-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:clamp(3rem,8vw,7rem); line-height:.95; text-transform:uppercase; letter-spacing:-1px; }
+    .page-title span { color:var(--cs-yellow); }
+    .breadcrumb-cs { font-size:.8rem; letter-spacing:2px; color:rgba(200,208,220,.5); text-transform:uppercase; }
+    .breadcrumb-cs a { color:var(--cs-yellow); text-decoration:none; }
+
+    section { padding:90px 0; }
+    .section-tag { font-family:'Barlow Condensed',sans-serif; font-size:.8rem; letter-spacing:4px; text-transform:uppercase; color:var(--cs-orange); margin-bottom:12px; }
+    .section-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:clamp(2rem,5vw,3.6rem); text-transform:uppercase; line-height:1; letter-spacing:-.5px; }
+    .section-title span { color:var(--cs-yellow); }
+    .divider-line { width:60px; height:3px; background:linear-gradient(90deg,var(--cs-yellow),var(--cs-orange)); margin:20px 0; }
+
+    /* FILTER TABS */
+    .filter-tabs { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:40px; }
+    .filter-tab { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.85rem; letter-spacing:2px; text-transform:uppercase; background:var(--cs-mid); border:1px solid rgba(255,255,255,.08); color:var(--cs-light); padding:8px 20px; cursor:pointer; transition:all .3s; }
+    .filter-tab:hover,.filter-tab.active { background:rgba(240,177,50,.1); border-color:rgba(240,177,50,.3); color:var(--cs-yellow); }
+
+    /* WEAPON CARD (No Image) */
+    .weapon-card { background: var(--cs-mid); border: 1px solid rgba(255,255,255,.06); position: relative; transition: transform .3s, border-color .3s; height: 100%; display: flex; flex-direction: column; }
+    .weapon-card:hover { transform:translateY(-6px); border-color:rgba(240,177,50,.2); }
+    .weapon-placeholder { background: linear-gradient(135deg, #13181f 0%, #0d1117 100%); display: flex; align-items: center; justify-content: center; min-height: 120px; font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size: 3.5rem; color: rgba(240,177,50,0.5); letter-spacing: 2px; }
+    .weapon-card-body { padding:20px 22px; flex: 1; display: flex; flex-direction: column; }
+    .weapon-cat { font-family:'Barlow Condensed',sans-serif; font-size:.7rem; letter-spacing:3px; text-transform:uppercase; color:var(--cs-orange); margin-bottom:6px; }
+    .weapon-name { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.3rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+    .weapon-price { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.5rem; color:var(--cs-yellow); margin-bottom:12px; }
+    .stat-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .stat-name { font-size:.72rem; letter-spacing:1.5px; text-transform:uppercase; color:rgba(200,208,220,.5); }
+    .stat-bar { flex:1; height:3px; background:rgba(255,255,255,.07); margin:0 10px; }
+    .stat-fill { height:100%; border-radius:0; }
+    .stat-val { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.9rem; color:var(--cs-light); min-width:24px; text-align:right; }
+
+    /* FOOTER */
+    footer { background:#07090b; padding:56px 0 32px; border-top:1px solid rgba(255,255,255,.06); }
+    .footer-brand { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.8rem; letter-spacing:3px; color:var(--cs-yellow); }
+    .footer-heading { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.8rem; letter-spacing:3px; text-transform:uppercase; color:var(--cs-yellow); margin-bottom:16px; }
+    .footer-links { list-style:none; padding:0; }
+    .footer-links li { margin-bottom:8px; }
+    .footer-links a { color:rgba(200,208,220,.55); font-size:.88rem; text-decoration:none; transition:color .3s; }
+    .footer-links a:hover { color:var(--cs-yellow); }
+    .footer-bottom { border-top:1px solid rgba(255,255,255,.06); margin-top:48px; padding-top:24px; font-size:.8rem; color:rgba(200,208,220,.35); }
+
+    /* ANIMATIONS */
+    .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">CS<span style="color:#fff">2</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="navMenu">
+      <ul class="navbar-nav align-items-lg-center">
+        <li class="nav-item"><a class="nav-link" href="index.html">Головна</a></li>
+        <li class="nav-item"><a class="nav-link" href="gameplay.html">Геймплей</a></li>
+        <li class="nav-item"><a class="nav-link active" href="weapons.html">Зброя</a></li>
+        <li class="nav-item ms-lg-3">
+          <a href="#" class="btn btn-cs-primary text-decoration-none js-trigger-toast">Грати</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div class="container position-relative">
+    <div class="breadcrumb-cs mb-3 fade-up"><a href="index.html">CS2</a> / Зброя</div>
+    <div class="page-eyebrow fade-up delay-1">Арсенал</div>
+    <h1 class="page-title fade-up delay-2">ЗБРОЯ<br><span>CS2</span></h1>
+    <p style="max-width:540px;color:var(--cs-light);font-weight:300;line-height:1.8;margin-top:20px;" class="fade-up delay-2">
+      Від пістолетів до снайперських гвинтівок — кожна зброя має унікальну роль. Знай свій інструмент.
+    </p>
+  </div>
+</div>
+
+<section style="background:var(--cs-dark);">
+  <div class="container">
+    <div class="section-tag text-center d-block fade-up">Арсенал</div>
+    <h2 class="section-title text-center mb-2 fade-up">Уся <span>зброя</span></h2>
+    <div class="divider-line mx-auto mb-4 fade-up"></div>
+
+    <div class="filter-tabs justify-content-center fade-up delay-1">
+      <div class="filter-tab active" onclick="filterWeapons('all',this)">Всі</div>
+      <div class="filter-tab" onclick="filterWeapons('rifle',this)">Гвинтівки</div>
+      <div class="filter-tab" onclick="filterWeapons('pistol',this)">Пістолети</div>
+      <div class="filter-tab" onclick="filterWeapons('sniper',this)">Снайперські</div>
+    </div>
+
+    <div class="row g-4" id="weapons-grid">
+      <div class="col-sm-6 col-md-4 col-lg-3 weapon-item fade-up" data-cat="rifle">
+        <div class="weapon-card">
+          <div class="weapon-placeholder">AK-47</div>
+          <div class="weapon-card-body">
+            <div class="weapon-cat">Гвинтівка</div>
+            <div class="weapon-name">AK-47</div>
+            <div class="weapon-price">$2700</div>
+            <div class="stat-row"><span class="stat-name">Урон</span><div class="stat-bar"><div class="stat-fill" style="width:87%;background:var(--cs-yellow);"></div></div><span class="stat-val">87</span></div>
+            <div class="stat-row"><span class="stat-name">Точність</span><div class="stat-bar"><div class="stat-fill" style="width:72%;background:#4dabf7;"></div></div><span class="stat-val">72</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-md-4 col-lg-3 weapon-item fade-up delay-1" data-cat="rifle">
+        <div class="weapon-card">
+          <div class="weapon-placeholder">M4A4</div>
+          <div class="weapon-card-body">
+            <div class="weapon-cat">Гвинтівка</div>
+            <div class="weapon-name">M4A4</div>
+            <div class="weapon-price">$3100</div>
+            <div class="stat-row"><span class="stat-name">Урон</span><div class="stat-bar"><div class="stat-fill" style="width:75%;background:var(--cs-yellow);"></div></div><span class="stat-val">75</span></div>
+            <div class="stat-row"><span class="stat-name">Точність</span><div class="stat-bar"><div class="stat-fill" style="width:88%;background:#4dabf7;"></div></div><span class="stat-val">88</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-md-4 col-lg-3 weapon-item fade-up delay-2" data-cat="pistol">
+        <div class="weapon-card">
+          <div class="weapon-placeholder">DEAGLE</div>
+          <div class="weapon-card-body">
+            <div class="weapon-cat">Пістолет</div>
+            <div class="weapon-name">Desert Eagle</div>
+            <div class="weapon-price">$700</div>
+            <div class="stat-row"><span class="stat-name">Урон</span><div class="stat-bar"><div class="stat-fill" style="width:98%;background:var(--cs-orange);"></div></div><span class="stat-val">98</span></div>
+            <div class="stat-row"><span class="stat-name">Точність</span><div class="stat-bar"><div class="stat-fill" style="width:65%;background:#4dabf7;"></div></div><span class="stat-val">65</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-md-4 col-lg-3 weapon-item fade-up" data-cat="sniper">
+        <div class="weapon-card">
+          <div class="weapon-placeholder">AWP</div>
+          <div class="weapon-card-body">
+            <div class="weapon-cat">Снайперська</div>
+            <div class="weapon-name">AWP</div>
+            <div class="weapon-price">$4750</div>
+            <div class="stat-row"><span class="stat-name">Урон</span><div class="stat-bar"><div class="stat-fill" style="width:100%;background:linear-gradient(90deg,#f0b132,#e8630a);"></div></div><span class="stat-val">115</span></div>
+            <div class="stat-row"><span class="stat-name">Точність</span><div class="stat-bar"><div class="stat-fill" style="width:96%;background:#4dabf7;"></div></div><span class="stat-val">96</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <div class="footer-brand">CS<span style="color:#fff">2</span></div>
+        <p style="font-size:.88rem; color:rgba(200,208,220,0.55); margin-top:12px;">Counter-Strike 2 — найкращий тактичний шутер у світі.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="footer-heading">Навігація</div>
+        <ul class="footer-links">
+          <li><a href="index.html">Головна</a></li>
+          <li><a href="gameplay.html">Геймплей</a></li>
+          <li><a href="weapons.html">Зброя</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 offset-lg-2">
+        <div class="footer-heading">Ще не граєш?</div>
+        <a href="#" class="btn btn-cs-primary text-decoration-none js-trigger-toast"><i class="bi bi-steam me-2"></i>Завантажити</a>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between">
+      <span>© <span id="year"></span> Valve Corporation. Всі права захищені.</span>
+      <span>Курсова робота — Counter-Strike 2</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+  <div id="actionToast" class="toast align-items-center text-bg-dark border border-warning" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" style="color: var(--cs-yellow); font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; letter-spacing: 1px;">
+        <i class="bi bi-steam me-2"></i> Ініціалізація Steam клієнта...
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const navbar = document.querySelector('.navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) navbar.classList.add('scrolled');
+      else navbar.classList.remove('scrolled');
+    });
+
+    const toastEl = document.getElementById('actionToast');
+    const toast = new bootstrap.Toast(toastEl, { delay: 3500 });
+    document.querySelectorAll('.js-trigger-toast').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); toast.show();
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  });
+
+  function filterWeapons(cat, el) {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.weapon-item').forEach(item => {
+      if (cat === 'all' || item.dataset.cat === cat) {
+        item.style.display = 'block';
+        item.classList.remove('visible'); // Скидаємо анімацію
+        setTimeout(() => item.classList.add('visible'), 50); // Перезапускаємо анімацію
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+</script>
+</body>
+</html>
